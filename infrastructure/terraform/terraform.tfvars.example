@@ -1,0 +1,7 @@
+project_name = "imfired"
+environment  = "dev"
+aws_region   = "ap-south-1"
+vpc_cidr     = "10.50.0.0/16"
+
+db_username = "imfired_admin"
+db_password = "replace-this-in-real-deploy"

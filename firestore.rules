@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Firestore is deprecated for ImFired production.
+    // The platform now uses AWS RDS PostgreSQL + API authorization.
+    // Keep this deny-all policy as a safety net to prevent accidental data writes.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

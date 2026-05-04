@@ -1,0 +1,12 @@
+{
+  "name": "ImFired",
+  "description": "The next door for laid-off talent. A platform connecting verified laid-off candidates with recruiters, featuring an AI-interview verification system and a curated job board.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "AI-powered verification",
+    "Job scraping & aggregation",
+    "Candidate & Recruiter dashboards"
+  ]
+}

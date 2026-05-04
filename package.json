@@ -1,0 +1,53 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx apps/api/src/server.ts",
+    "dev:worker": "tsx apps/worker/src/worker.ts",
+    "db:schema:apply": "tsx scripts/apply-schema.ts",
+    "db:seed:dev": "tsx scripts/seed-dev.ts",
+    "local:infra:up": "docker compose -f docker-compose.local.yml up -d",
+    "local:infra:down": "docker compose -f docker-compose.local.yml down",
+    "local:infra:logs": "docker compose -f docker-compose.local.yml logs -f",
+    "dev:frontend": "vite",
+    "build": "tsc --noEmit",
+    "build:frontend": "vite build",
+    "preview:frontend": "vite preview",
+    "clean": "rimraf dist",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.2.0",
+    "@fastify/helmet": "^13.0.2",
+    "@fastify/rate-limit": "^10.3.0",
+    "@fastify/sensible": "^6.0.4",
+    "@google/genai": "^0.14.1",
+    "@sentry/node": "^10.50.0",
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "aws-jwt-verify": "^5.1.1",
+    "bullmq": "^5.76.4",
+    "dotenv": "^17.4.2",
+    "fastify": "^5.8.5",
+    "ioredis": "^5.10.1",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "pg": "^8.20.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sonner": "^2.0.7",
+    "vite": "^6.2.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "autoprefixer": "^10.4.21",
+    "rimraf": "^6.0.1",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
