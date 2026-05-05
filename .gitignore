@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# cloned reference repos (not part of our app)
+external/
+
+# graphify outputs (generated)
+graphify-out/

@@ -26,6 +26,10 @@ const assessmentSessionSchema = z.object({
   modelName: z.string().min(2).max(128).default("gemini-2.0-flash"),
 });
 
+const assessmentAnswerSchema = z.object({
+  answerText: z.string().min(1).max(4000),
+});
+
 const talentRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get(
     "/talent/profile/me",
@@ -278,6 +282,91 @@ const talentRoutes: FastifyPluginAsync = async (fastify) => {
       });
 
       return reply.code(201).send({ data: rows[0] });
+    },
+  );
+
+  fastify.get(
+    "/talent/assessments/:sessionId/turns",
+    {
+      preHandler: [fastify.requireAuth, fastify.requireRole(["talent"])],
+    },
+    async (request, reply) => {
+      const user = request.authUser!;
+      const params = z.object({ sessionId: z.string().uuid() }).safeParse(request.params);
+      if (!params.success) {
+        return reply.code(400).send({ message: "Invalid session id" });
+      }
+
+      const { rows } = await fastify.db.query(
+        `
+        SELECT
+          at.turn_index,
+          at.ai_question_text,
+          at.candidate_answer_text,
+          at.scored_skill_tags,
+          at.turn_score,
+          at.created_at
+        FROM assessment_turns at
+        JOIN assessment_sessions s ON s.id = at.session_id
+        JOIN talent_profiles tp ON tp.id = s.talent_id
+        JOIN users u ON u.id = tp.user_id
+        WHERE u.cognito_id = $1
+          AND s.id = $2
+        ORDER BY at.turn_index ASC
+        `,
+        [user.sub, params.data.sessionId],
+      );
+
+      return { data: rows };
+    },
+  );
+
+  fastify.post(
+    "/talent/assessments/:sessionId/turns/:turnIndex/answer",
+    {
+      preHandler: [fastify.requireAuth, fastify.requireRole(["talent"])],
+    },
+    async (request, reply) => {
+      const user = request.authUser!;
+      const params = z
+        .object({
+          sessionId: z.string().uuid(),
+          turnIndex: z.coerce.number().int().min(1).max(20),
+        })
+        .safeParse(request.params);
+      const body = assessmentAnswerSchema.safeParse(request.body);
+      if (!params.success || !body.success) {
+        return reply.code(400).send({ message: "Invalid request payload" });
+      }
+
+      const { rowCount } = await fastify.db.query(
+        `
+        UPDATE assessment_turns at
+        SET candidate_answer_text = $4
+        FROM assessment_sessions s
+        JOIN talent_profiles tp ON tp.id = s.talent_id
+        JOIN users u ON u.id = tp.user_id
+        WHERE at.session_id = s.id
+          AND at.session_id = $1
+          AND at.turn_index = $2
+          AND u.cognito_id = $3
+        `,
+        [params.data.sessionId, params.data.turnIndex, user.sub, body.data.answerText],
+      );
+
+      if (!rowCount) {
+        return reply.code(404).send({ message: "Assessment turn not found" });
+      }
+
+      await fastify.aiJobsQueue.add("assessment-score-turn", {
+        sessionId: params.data.sessionId,
+        turnIndex: params.data.turnIndex,
+        talentCognitoId: user.sub,
+        provider: "gemini",
+        modelName: "gemini-2.0-flash",
+      });
+
+      return reply.code(202).send({ message: "Answer received and queued for scoring" });
     },
   );
 };

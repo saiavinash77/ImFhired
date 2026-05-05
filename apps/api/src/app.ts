@@ -1,3 +1,4 @@
+import "dotenv/config";
 import Fastify from "fastify";
 import type { FastifyError } from "fastify";
 import cors from "@fastify/cors";
@@ -5,7 +6,6 @@ import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import sensible from "@fastify/sensible";
 import * as Sentry from "@sentry/node";
-import dotenv from "dotenv";
 import { config } from "./config.js";
 import dbPlugin from "./plugins/db.js";
 import redisPlugin from "./plugins/redis.js";
@@ -15,8 +15,6 @@ import healthRoutes from "./routes/health.js";
 import talentRoutes from "./routes/talent.js";
 import recruiterRoutes from "./routes/recruiter.js";
 import adminRoutes from "./routes/admin.js";
-
-dotenv.config();
 
 if (config.SENTRY_DSN) {
   Sentry.init({
